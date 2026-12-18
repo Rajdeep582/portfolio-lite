@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Section from '../Section.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+const placeholderTints = ['accent', 'ochre', 'clay'] as const;
+---
+<Section id="work" heading="Selected work" ornament="dots" ornamentTone="clay">
+  <Fragment slot="subtitle">Things I've <em>built</em>.</Fragment>
+
+  {projects.length > 0 ? (
+    <ul class="grid" role="list" data-stagger>
+      {projects.map((p) => (
+        <li class="card card--interactive project" data-reveal>
+          <a class:list={['cover', `tint-${p.data.tint}`]} href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
+            {p.data.cover
+              ? <Image src={p.data.cover} alt="" widths={[400, 800]} sizes="(min-width: 1200px) 360px, 100vw" />
+              : <span class="cover-mark">{p.data.title.charAt(0)}</span>}
+          </a>
+          <div class="body">
+            <h3 class="h3"><a class="stretch" href={`/work/${p.id}/`}>{p.data.title}</a></h3>
+            <p class="outcome">{p.data.outcome}</p>
+            <dl class="par">
+              <dt>Problem</dt><dd>{p.data.problem}</dd>
+              <dt>Approach</dt><dd>{p.data.approach}</dd>
+              <dt>Result</dt><dd>{p.data.result}</dd>
+            </dl>
+            <ul class="chips" role="list" aria-label="Stack">{p.data.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+            <p class="links">
+              <span class="more">Case study →</span>
+              {p.data.liveUrl && <a class="live" href={p.data.liveUrl} target="_blank" rel="noopener">Live demo ↗</a>}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class="grid" role="list" data-stagger>
+      {placeholderTints.map((t) => (
+        <li class="card project" data-reveal>
+          <span class:list={['cover', `tint-${t}`]}><span class="cover-ph">[COVER]</span></span>
+          <div class="body">
+            <h3 class="h3">[PROJECT TITLE]</h3>
+            <p class="outcome">[One-line outcome — awaiting Rajdeep]</p>
+            <dl class="par">
+              <dt>Problem</dt><dd>[placeholder]</dd>
+              <dt>Approach</dt><dd>[placeholder]</dd>
+              <dt>Result</dt><dd>[placeholder]</dd>
+            </dl>
+            <ul class="chips" role="list"><li class="chip">[stack]</li><li class="chip">[stack]</li></ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</Section>
+
+<style>
+  .grid {
+    display: grid; gap: var(--s-5); margin: var(--s-7) 0 0; padding: 0; list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .project { position: relative; display: flex; flex-direction: column; padding: var(--s-4); }
+  .cover {
+    display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden;
+    border-radius: var(--r-tile); background: var(--tint); box-shadow: var(--plate-hl); text-decoration: none;
+  }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .project:hover .cover :global(img) { transform: scale(1.02); } }
+  .cover-mark { font-family: var(--font-display); font-style: italic; font-size: 88px; line-height: 1; color: var(--tint-ink); }
+  .cover-ph { font-family: var(--font-mono); font-size: var(--fs-chip); color: var(--ink-2); }
+  .body { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4) var(--s-2) var(--s-2); flex: 1; }
+  .h3 a { color: var(--ink); text-decoration: none; }
+  .stretch::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
+  .outcome { color: var(--ink-2); font-size: var(--fs-body-sm); }
+  .par {
+    display: grid; grid-template-columns: 76px 1fr; gap: 6px var(--s-3); margin: 0;
+    padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: var(--fs-small);
+  }
+  .par dt { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+  .par dd { color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .links { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: var(--s-2); font-size: var(--fs-small); font-weight: 500; }
+  .more { color: var(--accent); }
+  .live { position: relative; z-index: 1; }
+</style>

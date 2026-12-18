@@ -1,0 +1,140 @@
+---
+import Section from '../Section.astro';
+import Icon from '../Icon.astro';
+import { experience, education } from '../../data/profile';
+
+const fmt = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const monthLabel = (iso: string) => fmt.format(new Date(`${iso}T00:00:00Z`));
+
+/** LinkedIn-style duration, computed at build time. Hidden until at least one month has passed. */
+function duration(startIso: string, endIso: string | null): string | null {
+  const start = new Date(`${startIso}T00:00:00Z`);
+  const end = endIso ? new Date(`${endIso}T00:00:00Z`) : new Date();
+  const months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + (end.getUTCMonth() - start.getUTCMonth()) + 1;
+  if (end < start || months < 1) return null;
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ');
+}
+---
+<Section id="experience" heading="Experience" tone="warm" split ornament="dots" ornamentTone="ochre" focusX={0.4}>
+  <Fragment slot="subtitle">Where I'm <em>working</em>.</Fragment>
+  <p slot="aside" class="body-2 xp-note" data-reveal>Most recent first.</p>
+
+  <div class="xp-list" data-stagger>
+    {experience.map((co) => (
+      <article class="card company" data-reveal aria-labelledby={`co-${co.monogram}`}>
+        <header class="co-head">
+          <span class="co-mark" aria-hidden="true">{co.monogram}</span>
+          <div>
+            <h3 id={`co-${co.monogram}`} class="h3">{co.name}</h3>
+            <p class="meta">{co.employment} · {co.location}</p>
+          </div>
+        </header>
+
+        <ol class="roles" role="list">
+          {co.roles.map((r) => {
+            const d = duration(r.start, r.end);
+            return (
+              <li class:list={['role', { 'role--current': r.current }]}>
+                <span class="role-dot" aria-hidden="true"></span>
+                <div class="role-title">
+                  <h4>{r.title}</h4>
+                  {r.current && <span class="badge">Current</span>}
+                </div>
+                <p class="meta">
+                  <time datetime={r.start}>{monthLabel(r.start)}</time> — {r.end ? <time datetime={r.end}>{monthLabel(r.end)}</time> : 'Present'}
+                  {d && <span> · {d}</span>}
+                </p>
+                {r.points.length > 0 && <ul class="points">{r.points.map((p) => <li>{p}</li>)}</ul>}
+              </li>
+            );
+          })}
+        </ol>
+      </article>
+    ))}
+
+    <div class="edu" data-reveal>
+      <p class="label eyebrow">Education</p>
+      <ol class="edu-list" role="list">
+        {education.map((e, i) => (
+          <li class="card edu-card">
+            <span class:list={['icon-tile', i === 0 ? 'tint-ochre' : 'tint-sage']}><Icon name="cap" size={20} /></span>
+            <div class="edu-main">
+              <h3 class="edu-school">{e.institution}</h3>
+              <p class="edu-qual">{e.qualification}{e.board && <span class="edu-board"> · {e.board}</span>}</p>
+              {e.detail && <p class="edu-detail">{e.detail}</p>}
+              <p class="meta">{e.period}</p>
+            </div>
+            <p class="edu-result">
+              <span class="label">{e.result.label}</span>
+              <span class="edu-value">{e.result.value}</span>
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .xp-note { font-size: var(--fs-body-sm); margin-top: var(--s-4); }
+  .xp-list { display: grid; gap: var(--s-5); margin-top: var(--s-7); }
+
+  .company { padding: var(--s-6); }
+  .co-head { display: flex; align-items: center; gap: var(--s-4); }
+  .co-mark {
+    width: 52px; height: 52px; flex: none; border-radius: var(--r-tile); display: grid; place-items: center;
+    background: var(--ink); color: var(--on-ink); font: 500 18px var(--font-mono);
+    box-shadow: var(--btn-hl), 0 3px 0 var(--ink-edge);
+  }
+  .meta { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-3); margin-top: 2px; }
+
+  .roles { margin: var(--s-5) 0 0 25px; padding: 0 0 0 var(--s-6); list-style: none; border-left: 1px solid var(--line); }
+  .role { position: relative; }
+  .role + .role { margin-top: var(--s-6); }
+  .role-dot {
+    position: absolute; left: calc(-1 * var(--s-6) - 6px); top: 8px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .role--current .role-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .role-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+  .role-title h4 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.4; }
+  .badge {
+    height: 22px; padding: 0 var(--s-2); border-radius: var(--r-pill);
+    background: var(--sage-soft); color: var(--sage);
+    font: 500 var(--fs-micro)/22px var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .points { margin: var(--s-3) 0 0; padding-left: 18px; color: var(--ink-2); }
+
+  .edu { margin-top: var(--s-5); }
+  .edu-list { display: grid; gap: var(--s-3); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+  .edu-card { display: grid; grid-template-columns: auto 1fr; gap: var(--s-3) var(--s-4); align-items: start; padding: var(--s-5); }
+  .icon-tile {
+    width: 44px; height: 44px; flex: none; border-radius: var(--r-tile); display: grid; place-items: center;
+    background: var(--tint); color: var(--tint-ink); box-shadow: var(--plate-hl), 0 2px 0 var(--tint-edge);
+  }
+  .edu-school { font-size: var(--fs-lead); font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+  .edu-qual { color: var(--ink); font-size: var(--fs-body-sm); font-weight: 500; }
+  .edu-board { color: var(--ink-2); font-weight: 400; }
+  .edu-detail { color: var(--ink-2); font-size: var(--fs-body-sm); }
+  .edu-result {
+    grid-column: 2; display: inline-flex; align-items: baseline; gap: var(--s-2); justify-self: start;
+    padding: 6px var(--s-3); border-radius: var(--r-btn); background: var(--surface-sunken); box-shadow: var(--chip-inset);
+  }
+  .edu-value { font: 500 18px/1 var(--font-mono); color: var(--ink); }
+
+  /* Current role dot settles last */
+
+  @media (min-width: 640px) {
+    .edu-card { grid-template-columns: auto 1fr auto; align-items: center; }
+    .edu-result { grid-column: 3; flex-direction: column; align-items: flex-end; gap: var(--s-1); background: none; box-shadow: none; padding: 0; }
+    .edu-value { font-size: 22px; }
+  }
+  @media (min-width: 1024px) { .xp-list { margin-top: 0; } }
+  @media (max-width: 479px) {
+    .company { padding: var(--s-5); }
+    .roles { margin-left: 21px; padding-left: var(--s-5); }
+    .role-dot { left: calc(-1 * var(--s-5) - 6px); }
+  }
+</style>

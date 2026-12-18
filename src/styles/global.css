@@ -1,0 +1,183 @@
+@import './tokens.css';
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + var(--s-4)); }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+button { font: inherit; color: inherit; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+/* Smooth scrolling is provided by Lenis (scripts/smooth.ts); native smooth only as no-JS fallback. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.has-lenis) { scroll-behavior: smooth; }
+}
+
+/* ---------- Focus ---------- */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+.skip-link {
+  position: absolute; left: var(--s-4); top: -100px; z-index: 100;
+  padding: var(--s-2) var(--s-4); border-radius: var(--r-btn);
+  background: var(--ink); color: var(--on-ink); text-decoration: none;
+}
+.skip-link:focus { top: var(--s-4); }
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+.section { position: relative; padding-block: var(--section-y); border-top: 1px solid var(--line); }
+.section > .container { position: relative; z-index: 1; }
+.section--surface { background: var(--surface); }
+.section--warm { background: var(--bg-warm); }
+.section:first-of-type { border-top: 0; }
+
+/* ---------- Type ---------- */
+.display, .title { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; }
+.display { font-size: var(--fs-display); line-height: 1.02; }
+.title { font-size: var(--fs-title); line-height: 1.02; }
+.subtitle { font-family: var(--font-display); font-size: var(--fs-subtitle); line-height: 1.3; color: var(--ink-2); margin-top: var(--s-3); max-width: 34ch; }
+.subtitle em { font-style: italic; }
+.section-rule { display: block; width: 32px; height: 2px; border-radius: 2px; background: var(--clay); margin-bottom: var(--s-5); transform-origin: left; }
+.display em, .title em { font-style: italic; }
+.h3 { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.lead { font-size: var(--fs-lead); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
+.body-2 { color: var(--ink-2); max-width: var(--measure); }
+.label {
+  font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
+}
+.eyebrow { display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--clay); transform-origin: left; }
+
+a { color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* ---------- Components: material ---------- */
+.chip {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 12px;
+  border-radius: var(--r-chip); background: var(--surface-sunken);
+  font-family: var(--font-mono); font-size: var(--fs-chip); font-weight: 600; color: var(--ink);
+  box-shadow: var(--chip-inset);
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+  box-shadow: var(--shadow-1);
+}
+.card--interactive {
+  transition: box-shadow var(--t-base) var(--ease), border-color var(--t-base) var(--ease), transform var(--t-base) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .card--interactive:hover { box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--ink-3) 30%, transparent); } }
+
+/* Tinted plate: set --tint, --tint-edge */
+.plate {
+  border-radius: var(--r-card); padding: var(--s-5);
+  background: var(--tint, var(--surface)); border: 1px solid var(--tint-edge, var(--line));
+  box-shadow: var(--plate-hl), 0 3px 0 var(--tint-edge, var(--line)), var(--shadow-plate-drop);
+}
+.tint-accent { --tint: var(--accent-soft); --tint-edge: var(--accent-edge); --tint-ink: var(--accent); }
+.tint-ochre  { --tint: var(--ochre-soft);  --tint-edge: var(--ochre-edge);  --tint-ink: var(--ochre); }
+.tint-clay   { --tint: var(--clay-soft);   --tint-edge: var(--clay-edge);   --tint-ink: var(--clay); }
+.tint-sage   { --tint: var(--sage-soft);   --tint-edge: var(--sage-edge);   --tint-ink: var(--sage); }
+.tint-gold   { --tint: var(--gold-soft);   --tint-edge: var(--gold-soft);   --tint-ink: var(--gold); }
+
+/* ---------- Buttons: embossed — they rise out of the page ----------
+   Same material as the surface (secondary) or polished ink (primary), lit from the top-left with a
+   soft shade bottom-right, so each button reads as bumped up from the background. Press = sinks in. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 48px; padding: 0 22px; border-radius: calc(var(--r-btn) + 2px); border: 0;
+  font: 500 var(--fs-body-sm)/1 var(--font-sans); text-decoration: none; cursor: pointer;
+  color: var(--on-ink);
+  background: linear-gradient(180deg, var(--ink-top), var(--ink) 70%);
+  box-shadow: var(--raise), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -2px 3px rgba(0, 0, 0, .35);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-base) var(--ease);
+}
+.btn--secondary {
+  color: var(--ink);
+  background: linear-gradient(145deg, var(--surface-hi), var(--surface-sunken));
+  box-shadow: var(--raise), inset 0 1px 0 var(--emboss-light), inset 0 -1px 0 var(--emboss-shade-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-1px); text-decoration: none; box-shadow: var(--raise-hover), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -2px 3px rgba(0, 0, 0, .35); }
+  .btn--secondary:hover { box-shadow: var(--raise-hover), inset 0 1px 0 var(--emboss-light), inset 0 -1px 0 var(--emboss-shade-2); }
+}
+.btn:active { transform: translateY(1px); box-shadow: var(--press), inset 0 2px 6px rgba(0, 0, 0, .45); }
+.btn--secondary:active { box-shadow: var(--press); background: var(--surface-sunken); }
+.btn--sm { min-height: 40px; padding: 0 16px; font-size: var(--fs-small); }
+.btn:disabled, .btn[aria-disabled='true'] { background: var(--surface-sunken); color: var(--ink-3); box-shadow: var(--press); cursor: not-allowed; transform: none; }
+
+/* Icon buttons share the same raised material. */
+.raised {
+  background: linear-gradient(145deg, var(--surface-hi), var(--surface-sunken));
+  border: 0; box-shadow: var(--raise), inset 0 1px 0 var(--emboss-light);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-base) var(--ease), color var(--t-fast) var(--ease);
+}
+.raised:active { transform: translateY(1px); box-shadow: var(--press); }
+@media (hover: hover) and (pointer: fine) { .raised:hover { box-shadow: var(--raise-hover), inset 0 1px 0 var(--emboss-light); } }
+
+/* ---------- Placeholder (content awaiting Rajdeep) ---------- */
+.placeholder {
+  border: 1px dashed var(--line-strong); border-radius: var(--r-card); padding: var(--s-5);
+  font-family: var(--font-mono); font-size: var(--fs-chip); color: var(--ink-2);
+}
+
+/* ---------- Reveal (scrollytelling) ----------
+   Each element fades and rises in the first time it enters the viewport — a time-based,
+   compositor-only animation (opacity + translate + scale), so it stays smooth however the page is
+   scrolled. Individual `translate`/`scale` properties keep hover `transform`s composable.
+   Hidden state applies only once JS adds html.reveal-io, so no-JS users see everything. */
+@keyframes reveal {
+  from { opacity: 0; translate: 0 var(--rise); scale: .985; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
+}
+.reveal-io [data-reveal] {
+  opacity: 0; translate: 0 var(--rise); scale: .985;
+  transition: opacity var(--t-reveal) var(--ease-out), translate var(--t-reveal) var(--ease-out), scale var(--t-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.reveal-io [data-reveal].is-in { opacity: 1; translate: 0 0; scale: 1; }
+.reveal-io .section-rule[data-reveal] { opacity: 1; translate: none; scale: 0 1; transform-origin: left; transition-property: scale; }
+.reveal-io .section-rule[data-reveal].is-in { scale: 1 1; }
+/* Above the fold: entrance on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .intro [data-reveal]:not(.sheet) { animation: reveal var(--t-reveal) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+  .reveal-io .intro [data-reveal]:not(.sheet) { opacity: 1; translate: none; scale: none; transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
+  [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; animation: none !important; }
+}
+
+/* ---------- Edge spring (see scripts/smooth.ts) ---------- */
+.page.is-springing { will-change: transform; }
+
+/* ---------- Print ---------- */
+@media print {
+  .site-header, .rail, .skip-link, .m-actions, .top, .menu-sheet, .aura, .ornament, .cta-dots { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .section { padding-block: 16pt; border: 0; background: none !important; content-visibility: visible; }
+  .card, .plate { box-shadow: none !important; border: 1px solid #ccc; break-inside: avoid; }
+  [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; animation: none !important; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
+}
+
+/* ---------- Utilities ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

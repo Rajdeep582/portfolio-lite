@@ -1,0 +1,37 @@
+---
+import Section from '../Section.astro';
+import Icon from '../Icon.astro';
+import { capabilities } from '../../data/profile';
+---
+<Section id="what-i-do" heading="What I do" ornament="dots" ornamentTone="gold">
+  <Fragment slot="subtitle">Four areas, one <em>system</em>.</Fragment>
+
+  <ul class="caps" role="list" data-stagger>
+    {capabilities.map((c) => (
+      <li class="card card--interactive cap" data-reveal>
+        <span class:list={['icon-tile', `tint-${c.tint}`]}><Icon name={c.icon} /></span>
+        <h3 class="h3">{c.title}</h3>
+        <p class="cap-body">{c.body}</p>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .caps {
+    display: grid; gap: var(--s-5); margin: var(--s-7) 0 0; padding: 0; list-style: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .cap { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-6); }
+  .icon-tile {
+    width: 44px; height: 44px; border-radius: var(--r-tile); display: grid; place-items: center;
+    background: var(--tint); color: var(--tint-ink);
+    box-shadow: var(--plate-hl), 0 2px 0 var(--tint-edge);
+    margin-bottom: var(--s-1);
+  }
+  .cap-body { color: var(--ink-2); font-size: var(--fs-body-sm); line-height: 1.6; }
+
+  @media (min-width: 1200px) {
+    .caps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-500.css';
+import '@fontsource/geist/latin-600.css';
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/geist-mono/latin-600.css';
+import 'lenis/dist/lenis.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import ChapterRail from '../components/ChapterRail.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import RecruiterSnapshot from '../components/RecruiterSnapshot.astro';
+import { features } from '../data/features';
+import { person, contact, achievements, education } from '../data/profile';
+import serifUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+import sansUrl from '@fontsource/geist/files/geist-latin-400-normal.woff2?url';
+
+interface Props { title?: string; description?: string; rail?: boolean; noindex?: boolean }
+const {
+  title = 'Rajdeep Biswas — Software Engineer',
+  rail = true,
+  noindex = false,
+  description = 'Rajdeep Biswas — Advanced Associate Software Engineer at Accenture. Salesforce, full-stack and generative AI, building toward solution architecture.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+const fullName = `${person.name.first} ${person.name.last}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: fullName,
+  url: new URL('/', Astro.site).href,
+  image: ogImage.href,
+  jobTitle: person.role,
+  worksFor: { '@type': 'Organization', name: person.company },
+  alumniOf: education[0] ? { '@type': 'CollegeOrUniversity', name: education[0].institution } : undefined,
+  address: { '@type': 'PostalAddress', addressLocality: 'Kolkata', addressRegion: 'West Bengal', addressCountry: 'IN' },
+  email: `mailto:${contact.email}`,
+  sameAs: [contact.linkedin, ...achievements.map((a) => a.href)],
+  knowsAbout: ['Salesforce', 'Agentforce Revenue Management', 'Java', 'Spring Boot', 'React', 'Node.js', 'Generative AI', 'Machine learning', 'Solution architecture'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="author" content={fullName} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#F6F4EF" />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={fullName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${fullName} — ${person.role}`} />
+    <meta property="profile:first_name" content={person.name.first} />
+    <meta property="profile:last_name" content={person.name.last} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {features.darkMode && (
+      <script is:inline>
+        (function () {
+          var t = null;
+          try { t = localStorage.getItem('theme'); } catch (e) {}
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        })();
+      </script>
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    {rail && <ChapterRail />}
+    <div class="page" data-spring>
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    {features.commandPalette && <CommandPalette />}
+    {features.recruiterSnapshot && <RecruiterSnapshot />}
+    <script>
+      import '../scripts/smooth';
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+---
+import Section from '../Section.astro';
+import { skills } from '../../data/profile';
+---
+<Section id="skills" heading="Skills" tone="surface" ornament="dots" ornamentTone="accent">
+  <Fragment slot="subtitle">The <em>toolkit</em>.</Fragment>
+
+  <ul class="groups" role="list" data-stagger>
+    {skills.map((g) => (
+      <li class="card group" data-reveal>
+        <h3 class="group-title"><span class:list={['swatch', `tint-${g.tint}`]} aria-hidden="true"></span>{g.title}</h3>
+        {g.note && <p class="note">{g.note}</p>}
+        <ul class="chips" role="list">{g.items.map((i) => <li class="chip">{i}</li>)}</ul>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .groups {
+    display: grid; gap: var(--s-5); margin: var(--s-7) 0 0; padding: 0; list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+  .group { padding: var(--s-5); }
+  .group:last-child:not(:nth-child(3n)) { grid-column: 1 / -1; }
+  .group-title { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-lead); font-weight: 600; letter-spacing: -.01em; margin-bottom: var(--s-4); }
+  .note { margin: calc(-1 * var(--s-2)) 0 var(--s-3); font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .04em; color: var(--ink-3); }
+  .swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--tint-ink); transform: translateY(-2px); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+</style>

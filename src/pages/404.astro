@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found — Rajdeep Biswas" description="This page doesn't exist." rail={false} noindex>
+  <section class="section nf" aria-labelledby="nf-title">
+    <div class="container">
+      <span class="section-rule" aria-hidden="true"></span>
+      <p class="label">404</p>
+      <h1 id="nf-title" class="title">Page not found</h1>
+      <p class="subtitle">This page doesn't exist — <em>let's get you back</em>.</p>
+      <div class="cta">
+        <a class="btn" href="/">Go to home</a>
+        <a class="btn btn--secondary" href="/#contact">Contact</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 70vh; display: grid; align-items: center; border-top: 0; }
+  .label { margin-bottom: var(--s-3); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+</style>

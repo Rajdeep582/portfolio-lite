@@ -1,0 +1,35 @@
+---
+import { chapters } from './chapters';
+---
+<aside class="rail" aria-label="Chapters">
+  <div class="rail-track" aria-hidden="true"><span class="rail-fill" data-progress-y></span></div>
+  <ol role="list">
+    {chapters.map((c) => (
+      <li><a href={`/#${c.id}`} data-nav-link>{c.label}</a></li>
+    ))}
+  </ol>
+</aside>
+
+<style>
+  .rail { display: none; }
+  @media (min-width: 1024px) {
+    .rail {
+      position: fixed; z-index: 10; left: var(--s-6); top: 50%; transform: translateY(-50%);
+      display: flex; gap: 14px;
+    }
+  }
+  /* Rail sits in the side margin; hide when the margin is too narrow for it. */
+  @media (max-width: 1519px) { .rail { display: none; } }
+
+  .rail-track { position: relative; width: 2px; border-radius: 2px; background: var(--line); }
+  .rail-fill {
+    position: absolute; inset: 0; border-radius: 2px; background: var(--ink);
+    transform-origin: top; transform: scaleY(0); will-change: transform;
+  }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  a {
+    display: block; padding-block: 3px; font-size: var(--fs-chip); font-weight: 500; color: var(--ink-3); text-decoration: none;
+    transition: color var(--t-fast) var(--ease);
+  }
+  a:hover, a[aria-current] { color: var(--ink); }
+</style>

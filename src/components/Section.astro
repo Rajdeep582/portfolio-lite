@@ -1,0 +1,64 @@
+---
+import Dots from './decor/Dots.astro';
+import DotField from './decor/DotField.astro';
+
+interface Props {
+  id: string;
+  /** Section name, rendered as the large heading (e.g. "Skills"). */
+  heading: string;
+  tone?: 'base' | 'surface' | 'warm';
+  /** Desktop: heading column left (4/11), content right (7/11). */
+  split?: boolean;
+  /** Decorative line art placed in the blank space beside/below the heading — never behind text. */
+  ornament?: 'dots' | 'none';
+  ornamentTone?: 'gold' | 'clay' | 'accent' | 'ochre' | 'sage';
+  /** Where the dot field is densest, 0–1 across. */
+  focusX?: number;
+}
+const { id, heading, tone = 'base', split = false, ornament = 'none', ornamentTone = 'gold', focusX = 0.62 } = Astro.props;
+const headingId = `${id}-title`;
+const toneClass = tone === 'base' ? '' : `section--${tone}`;
+const hasSubtitle = Astro.slots.has('subtitle');
+---
+<section id={id} class:list={['section', toneClass]} aria-labelledby={headingId} data-chapter>
+  <div class:list={['container', { 'section-split': split }]}>
+    <header class:list={['section-head', { 'has-ornament': ornament !== 'none' }]} data-stagger>
+      <span class="section-rule" aria-hidden="true" data-reveal></span>
+      <h2 id={headingId} class="title" data-reveal>{heading}</h2>
+      {hasSubtitle && <p class="subtitle" data-reveal><slot name="subtitle" /></p>}
+      <slot name="aside" />
+      {ornament !== 'none' && (split
+        ? <div class="ornament" aria-hidden="true" data-reveal><Dots tone={ornamentTone} focusX={focusX} /></div>
+        : <DotField tone={ornamentTone} from="left" class="horizon" />)}
+    </header>
+    <div class="section-body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-head { position: relative; }
+  /* Split layouts: a compact dot cluster in the free space below the heading (left column). */
+  .ornament { display: none; pointer-events: none; }
+  /* Full-width layouts: a dotted horizon filling the empty band right of the heading, out to the screen edge. */
+  .section-head :global(.horizon) {
+    display: none;
+    top: calc(-1 * var(--s-6)); bottom: calc(-1 * var(--s-4));
+    left: clamp(320px, 38%, 520px);
+    right: calc((100% - 100vw) / 2);
+  }
+  @media (min-width: 768px) { .section-head :global(.horizon) { display: block; } }
+
+  @media (min-width: 1024px) {
+    .section-split {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      column-gap: calc(var(--s-8) + var(--s-5));
+      align-items: start;
+    }
+    .section-split .section-head { position: sticky; top: calc(var(--nav-h) + var(--s-7)); }
+    /* In split layouts the free space is below the heading, in the left column. */
+    .section-split .ornament { display: block; position: relative; width: 100%; max-width: 340px; aspect-ratio: 420 / 220; margin-top: var(--s-7); }
+  }
+</style>

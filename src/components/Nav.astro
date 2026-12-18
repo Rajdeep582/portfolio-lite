@@ -1,0 +1,108 @@
+---
+import { chapters } from './chapters';
+import { contact } from '../data/profile';
+import { features } from '../data/features';
+import ThemeToggle from './ThemeToggle.astro';
+const navItems = chapters.filter((c) => c.inNav);
+---
+<header class="site-header" data-site-header>
+  <span class="progress" aria-hidden="true" data-progress-x></span>
+  <nav class="container nav" aria-label="Primary">
+    <a class="brand" href="/#intro">
+      <span class="brand-mark" aria-hidden="true">RB</span>
+      <span>Rajdeep Biswas</span>
+    </a>
+
+    <ul class="nav-links" role="list">
+      {navItems.map((c) => (
+        <li><a href={`/#${c.id}`} data-nav-link>{c.label}</a></li>
+      ))}
+    </ul>
+
+    <div class="nav-actions">
+      {features.commandPalette && <button class="kbd-chip" type="button" aria-label="Open command palette (Ctrl K)" data-palette-open>Ctrl K</button>}
+      {features.recruiterSnapshot && <button class="btn btn--secondary btn--sm snap-btn" type="button" aria-keyshortcuts="R" data-snapshot-open>Snapshot</button>}
+      {features.darkMode && <ThemeToggle />}
+      {contact.resume && <a class="btn btn--secondary btn--sm" href={contact.resume} download>Résumé</a>}
+      <button class="menu-toggle raised" type="button" aria-expanded="false" aria-controls="menu-sheet" aria-label="Open menu" data-menu-toggle>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path class="bar-a" d="M2 6h14" /><path class="bar-b" d="M2 12h14" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="menu-sheet" id="menu-sheet" hidden data-menu-sheet data-lenis-prevent>
+    <nav aria-label="Mobile">
+      <ul role="list">
+        {chapters.map((c) => (
+          <li><a href={`/#${c.id}`} data-nav-link>{c.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-foot">
+      <a class="btn" href="/#contact">Contact</a>
+      <p class="label">Kolkata, India</p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    border-bottom: 1px solid var(--line); box-shadow: var(--shadow-nav-rest);
+    transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+  }
+  .site-header[data-scrolled] { border-bottom-color: var(--line); box-shadow: var(--shadow-nav); }
+  .progress {
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+    transform-origin: left; transform: scaleX(0); opacity: .85; will-change: transform; pointer-events: none;
+  }
+  .nav { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; }
+  .brand-mark { font-family: var(--font-display); font-size: 26px; line-height: 1; }
+  .nav-links { display: none; gap: 28px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); font-weight: 500; }
+  .nav-links a { color: var(--ink-2); text-decoration: none; padding-block: 6px; transition: color var(--t-fast) var(--ease); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a[aria-current] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+  .nav-actions { display: flex; align-items: center; gap: var(--s-4); }
+  .nav-actions .btn--secondary, .kbd-chip { display: none; }
+  .kbd-chip {
+    height: 32px; padding: 0 10px; border-radius: var(--r-chip); border: 1px solid var(--line); cursor: pointer;
+    background: var(--surface-sunken); color: var(--ink-2); font: 500 var(--fs-label) var(--font-mono); box-shadow: var(--chip-inset);
+  }
+  .menu-toggle {
+    width: 44px; height: 44px; border-radius: var(--r-btn);
+    display: grid; place-items: center; cursor: pointer; color: var(--ink);
+  }
+  .menu-toggle path { transition: transform var(--t-base) var(--ease); transform-origin: center; }
+  .menu-toggle[aria-expanded='true'] .bar-a { transform: translateY(3px) rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .bar-b { transform: translateY(-3px) rotate(-45deg); }
+
+  .menu-sheet {
+    position: fixed; inset: var(--nav-h) 0 0 0; z-index: 49; background: var(--surface);
+    display: flex; flex-direction: column; justify-content: space-between; padding: var(--s-5) var(--gutter);
+    border-top: 1px solid var(--line); overflow-y: auto;
+  }
+  .menu-sheet[hidden] { display: none; }
+  .menu-sheet ul { list-style: none; margin: 0; padding: 0; }
+  .menu-sheet li a {
+    display: block; padding: var(--s-3) 0; border-bottom: 1px solid var(--line);
+    font-family: var(--font-display); font-size: 30px; line-height: 1.15; color: var(--ink); text-decoration: none;
+  }
+  .menu-sheet li a[aria-current] { color: var(--accent); }
+  .menu-foot { display: grid; gap: var(--s-3); padding-top: var(--s-5); text-align: center; }
+  :global(html[data-menu-open]) { overflow: hidden; }
+
+  @media (min-width: 1024px) {
+    .nav-links { display: flex; }
+    .nav-actions .btn--secondary { display: inline-flex; }
+    .kbd-chip { display: inline-block; }
+    .menu-toggle, .menu-sheet { display: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/menu';
+</script>

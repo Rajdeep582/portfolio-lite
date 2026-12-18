@@ -1,0 +1,82 @@
+---
+import { person } from '../../data/profile';
+import DotField from '../decor/DotField.astro';
+---
+<section id="intro" class="intro" aria-labelledby="intro-title" data-chapter>
+  <DotField tone="gold" from="bottom" class="hero-horizon" />
+  <div class="aura" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+  <div class="container intro-grid">
+    <div class="intro-copy" data-stagger>
+      <h1 id="intro-title" class="display" data-reveal>{person.name.first} <em>{person.name.last}</em></h1>
+      <p class="lead" data-reveal>{person.role} at {person.company}</p>
+      <p class="body-2 summary" data-reveal>{person.summary}</p>
+      <div class="cta" data-reveal>
+        <a class="btn" href="#experience">See my experience <span aria-hidden="true">→</span></a>
+        <a class="btn btn--secondary" href="#contact">Contact</a>
+      </div>
+    </div>
+
+    <div class="stack" aria-hidden="true" data-stagger>
+
+      <div class="sheet sheet--back tint-clay" data-reveal></div>
+      <div class="sheet sheet--mid tint-ochre" data-reveal></div>
+      <div class="sheet sheet--front" data-reveal>
+        <span class="pips"><i class="tint-clay"></i><i class="tint-ochre"></i><i class="tint-accent"></i></span>
+        <span class="mono">R<span class="mono-dot">.</span></span>
+        <span class="lines"><i></i><i></i></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro { position: relative; overflow: clip; padding-block: var(--s-9) var(--section-y); }
+  .intro-grid { position: relative; z-index: 1; }
+
+  /* Decor: soft colour aura — three blurred fields in the warm tints + cobalt, drifting very slowly. */
+  .aura { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 45%, transparent) 45%, transparent 100%); }
+  .b1 { --c: var(--clay-soft); width: 52vmax; height: 52vmax; right: -14vmax; top: -20vmax; }
+  .b2 { --c: var(--ochre-soft); width: 38vmax; height: 38vmax; right: 12vmax; top: 6vmax; }
+  .b3 { --c: var(--gold-soft); width: 30vmax; height: 30vmax; right: 30vmax; bottom: -18vmax; }
+  /* Phones/tablets: text spans the width, so keep only a faint glow in the top-right corner. */
+  @media (max-width: 1023px) { .b2, .b3 { display: none; } .b1 { opacity: .6; right: -30vmax; top: -30vmax; } }
+
+  /* Decor: one hand-drawn ink line sweeping behind the hero, drawn in on load. */
+  @media (prefers-reduced-motion: no-preference) {
+  }
+  .intro-grid { display: grid; gap: var(--s-8); align-items: center; }
+  .display { margin-top: 0; }
+  .lead { margin-top: var(--s-5); }
+  .summary { margin-top: var(--s-3); max-width: 56ch; }
+  .cta { position: relative; display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-5); margin-top: var(--s-6); }
+  .cta > a { position: relative; z-index: 1; }
+  /* Dot field fanning out below-right of the buttons, pointing the eye at them (blank space only). */
+  /* Dotted horizon along the bottom of the intro, under the buttons (blank space). */
+  .intro :global(.hero-horizon) { left: 0; right: 0; bottom: 0; height: calc(var(--section-y) - var(--s-3)); }
+
+  /* Plate stack — visual only */
+  .stack { display: none; position: relative; height: 380px; }
+  .sheet { position: absolute; height: 300px; border-radius: var(--r-panel); border: 1px solid var(--tint-edge, var(--line)); }
+  .sheet--back { top: 0; left: var(--s-8); right: 0; background: var(--tint); box-shadow: var(--shadow-plate-drop); }
+  .sheet--mid { top: var(--s-6); left: var(--s-6); right: var(--s-6); background: var(--tint); box-shadow: var(--shadow-plate-drop); }
+  .sheet--front {
+    top: var(--s-8); left: 0; right: var(--s-8);
+    background: var(--surface); border-color: var(--line);
+    box-shadow: var(--btn2-hl), 0 3px 0 var(--line), var(--shadow-2);
+    display: flex; flex-direction: column; justify-content: space-between; padding: var(--s-6);
+  }
+  .pips { display: flex; gap: 6px; }
+  .pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--tint-ink); }
+  .mono { font-family: var(--font-display); font-style: italic; font-size: 140px; line-height: .8; color: var(--ink); }
+  .mono-dot { color: var(--accent); }
+  .lines { display: grid; gap: var(--s-2); }
+  .lines i { height: 6px; border-radius: 3px; background: var(--surface-sunken); width: 70%; }
+  .lines i + i { width: 45%; }
+
+
+  @media (min-width: 1024px) {
+    .intro-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--s-8); }
+    .stack { display: block; }
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+/** One-screen recruiter summary. Rendered only when features.recruiterSnapshot is true. */
+import { getCollection } from 'astro:content';
+import { person, contact, experience, education, skills, achievements } from '../data/profile';
+
+const current = experience[0]?.roles.find((r) => r.current);
+const stack = skills.slice(0, 4).flatMap((g) => g.items.slice(0, 2));
+const top = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const degree = education[0];
+---
+<dialog class="snap" aria-labelledby="snap-title" data-snapshot>
+  <div class="sheet">
+    <header class="head">
+      <p class="label">Recruiter snapshot</p>
+      <button class="close" type="button" aria-label="Close snapshot" data-snapshot-close>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+      </button>
+    </header>
+
+    <h2 id="snap-title" class="name">{person.name.first} <em>{person.name.last}</em></h2>
+
+    <dl class="facts">
+      {current && <><dt>Role</dt><dd>{current.title}, {experience[0].name}</dd></>}
+      <dt>Based</dt><dd>{person.location}</dd>
+      {degree && <><dt>Education</dt><dd>{degree.qualification}, {degree.institution} · {degree.result.label} {degree.result.value}</dd></>}
+      <dt>Stack</dt><dd>{stack.join(' · ')}</dd>
+      <dt>Coding</dt><dd>{achievements.map((a) => `${a.source} ${a.value} ${a.label}`).join(' · ')}</dd>
+      {top.length > 0 && <><dt>Top work</dt><dd><ul class="top">{top.map((p) => <li><a href={`/work/${p.id}/`}>{p.data.title}</a> — {p.data.outcome}</li>)}</ul></dd></>}
+    </dl>
+
+    <div class="actions">
+      <a class="btn btn--sm" href={`mailto:${contact.email}`}>Email</a>
+      <a class="btn btn--secondary btn--sm" href={contact.linkedin} target="_blank" rel="noopener me">LinkedIn ↗</a>
+      {contact.resume && <a class="btn btn--secondary btn--sm" href={contact.resume} download>Résumé ↓</a>}
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .snap {
+    width: min(640px, calc(100vw - 2 * var(--gutter))); margin: auto; padding: 0; border: 0;
+    background: transparent; color: var(--ink);
+  }
+  .snap::backdrop { background: color-mix(in srgb, var(--ink) 28%, transparent); backdrop-filter: blur(2px); }
+  .snap[open] .sheet { animation: rise var(--t-slow) var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  .sheet {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel);
+    box-shadow: var(--shadow-2); padding: var(--s-6);
+  }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .close {
+    width: 36px; height: 36px; border-radius: var(--r-btn); border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+  }
+  .name { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.25rem, 1.8rem + 2vw, 3rem); line-height: 1.05; margin-top: var(--s-4); }
+  .facts { display: grid; grid-template-columns: 96px 1fr; gap: var(--s-3) var(--s-4); margin-top: var(--s-6); font-size: var(--fs-body-sm); }
+  .facts dt { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .facts dd { color: var(--ink-2); }
+  .top { margin: 0; padding-left: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+  @media (max-width: 479px) { .facts { grid-template-columns: 1fr; gap: 2px; } .facts dd { margin-bottom: var(--s-3); } }
+  @media (prefers-reduced-motion: reduce) { .snap[open] .sheet { animation: none; } }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-snapshot]');
+  if (dialog) {
+    const open = () => { if (!dialog.open) dialog.showModal(); };
+    document.querySelector('[data-snapshot-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    document.querySelectorAll('[data-snapshot-open]').forEach((b) => b.addEventListener('click', open));
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      const typing = t.closest('input, textarea, select, [contenteditable="true"]');
+      if (typing || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (e.key === 'r' || e.key === 'R') {
+        if (document.querySelector('dialog[open]:not([data-snapshot])')) return;
+        e.preventDefault();
+        open();
+      }
+    });
+  }
+</script>

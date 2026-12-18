@@ -1,0 +1,123 @@
+---
+import Section from '../Section.astro';
+import Icon from '../Icon.astro';
+import { contact, achievements, person } from '../../data/profile';
+
+const profiles = achievements.map((a) => ({ name: a.source, handle: a.handle, href: a.href, tint: a.tint }));
+---
+<Section id="contact" heading="Contact" tone="warm" ornament="dots" ornamentTone="gold">
+  <Fragment slot="subtitle">Let's <em>talk</em>.</Fragment>
+
+  <div class="contact-grid" data-stagger>
+    <article class="card method method--primary" data-reveal>
+      <span class="ic tint-accent"><Icon name="mail" /></span>
+      <div class="m-body">
+        <h3 class="m-title">Email</h3>
+        <p class="m-sub">The quickest way to reach me.</p>
+        <a class="m-value" href={`mailto:${contact.email}`}>{contact.email}</a>
+      </div>
+      <div class="m-actions">
+        <a class="btn btn--sm" href={`mailto:${contact.email}`}>Send an email</a>
+        <button class="btn btn--secondary btn--sm" type="button" data-copy={contact.email}>
+          <Icon name="copy" size={16} /> <span data-copy-label>Copy</span>
+        </button>
+      </div>
+    </article>
+
+    <a class="card method method--link" href={contact.linkedin} target="_blank" rel="noopener me" data-reveal>
+      <span class="ic tint-ochre"><Icon name="profile" /></span>
+      <div class="m-body">
+        <h3 class="m-title">LinkedIn</h3>
+        <p class="m-handle">/in/{contact.linkedinHandle}</p>
+      </div>
+      <span class="m-go" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
+    </a>
+
+    {profiles.map((p) => (
+      <a class="card method method--link" href={p.href} target="_blank" rel="noopener me" data-reveal>
+        <span class:list={['ic', `tint-${p.tint === 'accent' ? 'clay' : 'sage'}`]}><Icon name="code" /></span>
+        <div class="m-body">
+          <h3 class="m-title">{p.name}</h3>
+          <p class="m-handle">@{p.handle}</p>
+        </div>
+        <span class="m-go" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
+      </a>
+    ))}
+
+    <article class="card method method--info" data-reveal>
+      <span class="ic tint-sage"><Icon name="pin" /></span>
+      <div class="m-body">
+        <h3 class="m-title">Location</h3>
+        <p class="m-handle">{person.location} · IST (UTC+5:30)</p>
+      </div>
+    </article>
+
+    {contact.resume && (
+      <a class="card method method--link" href={contact.resume} download data-reveal>
+        <span class="ic tint-accent"><Icon name="download" /></span>
+        <div class="m-body">
+          <h3 class="m-title">Résumé</h3>
+          <p class="m-handle">PDF download</p>
+        </div>
+        <span class="m-go" aria-hidden="true"><Icon name="download" size={18} /></span>
+      </a>
+    )}
+  </div>
+  <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+</Section>
+
+<style>
+  .contact-grid {
+    display: grid; gap: var(--s-4); margin-top: var(--s-7);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 768px) { .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .method { position: relative; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5); color: var(--ink); text-decoration: none; }
+  .ic {
+    width: 48px; height: 48px; flex: none; border-radius: var(--r-tile); display: grid; place-items: center;
+    background: var(--tint); color: var(--tint-ink); box-shadow: var(--plate-hl), 0 2px 0 var(--tint-edge);
+  }
+  .m-body { display: grid; gap: 2px; min-width: 0; }
+  .m-title { font-size: var(--fs-body); font-weight: 600; }
+  .m-sub { color: var(--ink-2); font-size: var(--fs-body-sm); }
+  .m-handle { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-value { font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.15; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; margin-top: var(--s-2); }
+  .m-value:hover { color: var(--accent); }
+  .m-go { margin-left: auto; color: var(--ink-3); transition: transform var(--t-base) var(--ease), color var(--t-base) var(--ease); }
+
+  .method--link { transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .method--link:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--ink-3) 30%, transparent); }
+    .method--link:hover .m-go { transform: translate(2px, -2px); color: var(--accent); }
+  }
+  .method--link:active { transform: translateY(1px); }
+
+  .method--primary {
+    grid-column: 1 / -1; flex-wrap: wrap; align-items: flex-start; padding: var(--s-6);
+    border-radius: var(--r-panel); box-shadow: var(--shadow-2);
+  }
+  .method--primary .m-body { flex: 1 1 320px; }
+  .m-actions { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-5); align-self: center; padding: var(--s-2); }
+  .m-actions .btn { gap: 6px; }
+
+  @media (min-width: 1024px) {
+    .method--primary { padding: var(--s-7); align-items: center; }
+  }
+</style>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        if (label) label.textContent = 'Copied';
+        if (status) status.textContent = 'Email address copied';
+      } catch {
+        if (status) status.textContent = 'Copy failed — select the address instead';
+      }
+      window.setTimeout(() => { if (label) label.textContent = 'Copy'; if (status) status.textContent = ''; }, 2000);
+    });
+  });
+</script>

@@ -1,0 +1,81 @@
+---
+import Section from '../Section.astro';
+import Icon from '../Icon.astro';
+import { achievements, certifications } from '../../data/profile';
+---
+<Section id="achievements" heading="Achievements" ornament="dots" ornamentTone="ochre">
+  <Fragment slot="subtitle">Proof in <em>numbers</em>.</Fragment>
+
+  <ul class="plates" role="list" data-stagger>
+    {achievements.map((a) => (
+      <li data-reveal class:list={['plate', `tint-${a.tint}`, 'tile']}>
+        <a class="tile-link" href={a.href} target="_blank" rel="noopener me">
+          <span class="top">
+            <span class="label source">{a.source}</span>
+            <span class="go" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
+          </span>
+          <span class="value">{a.value}</span>
+          <span class="what">{a.label}</span>
+          <span class="detail">{a.detail}</span>
+          <span class="handle">@{a.handle}<span class="sr-only"> — view {a.source} profile (opens in new tab)</span></span>
+        </a>
+      </li>
+    ))}
+    <li class="placeholder tile tile--ph" data-reveal>[MORE ACHIEVEMENTS &amp; CODING STATS — awaiting Rajdeep]</li>
+  </ul>
+
+  {certifications.length > 0 && (
+    <>
+      <p class="label eyebrow certs-head">Certifications</p>
+      <ul class="certs" role="list" data-stagger>
+        {certifications.map((c) => (
+          <li class="card cert" data-reveal>
+            <span class="cert-name">{c.url ? <a href={c.url} target="_blank" rel="noopener">{c.name}</a> : c.name}</span>
+            <span class="label">{c.issuer} · {c.year}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Section>
+
+<style>
+  .plates {
+    display: grid; gap: var(--s-5); margin: var(--s-7) 0 0; padding: 0; list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  }
+  .tile { padding: 0; transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease); }
+  .tile-link {
+    display: flex; flex-direction: column; height: 100%; min-height: clamp(240px, 22vw + 120px, 300px);
+    padding: var(--s-6) var(--s-6) var(--s-5); color: var(--ink); text-decoration: none; border-radius: inherit;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .plate.tile:has(.tile-link:hover) {
+      transform: translateY(-3px);
+      box-shadow: var(--plate-hl), 0 5px 0 var(--tint-edge), var(--plate-drop-hover);
+    }
+    }
+  .plate.tile:has(.tile-link:active) { transform: translateY(1px); box-shadow: var(--plate-hl), 0 1px 0 var(--tint-edge), var(--plate-drop-rest); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-5); }
+  .source { color: var(--tint-ink); }
+  .go {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--tint-ink);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--surface-hi) 85%, var(--tint)), var(--tint));
+    box-shadow: -3px -3px 7px rgba(255, 255, 255, .7), 3px 4px 9px color-mix(in srgb, var(--tint-ink) 22%, transparent);
+    transition: transform var(--t-base) var(--ease);
+  }
+  .value { font: 500 clamp(2.75rem, 2.2rem + 1.8vw, 3.75rem)/1 var(--font-mono); letter-spacing: -.03em; }
+  .what { margin-top: var(--s-3); font-size: var(--fs-lead); font-weight: 600; letter-spacing: -.01em; }
+  .detail { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--fs-body-sm); line-height: 1.55; max-width: 40ch; }
+  .handle {
+    margin-top: auto; padding-top: var(--s-5); font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-2);
+    border-top: 1px solid color-mix(in srgb, var(--tint-edge) 80%, transparent);
+  }
+  .tile--ph { display: grid; place-items: center; text-align: center; background: var(--bg-warm); padding: var(--s-6); min-height: 160px; }
+  @media (min-width: 768px) { .tile--ph { min-height: 300px; } }
+
+  .certs-head { margin-top: var(--s-7); }
+  .certs { display: grid; gap: var(--s-3); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+  .cert { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); padding: var(--s-4) var(--s-5); }
+  .cert-name { font-weight: 600; }
+</style>

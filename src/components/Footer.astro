@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+import { contact, achievements, person } from '../data/profile';
+const year = new Date().getFullYear();
+const links = [
+  { label: 'Email', href: `mailto:${contact.email}`, icon: 'mail' as const, external: false },
+  { label: 'LinkedIn', href: contact.linkedin, icon: 'profile' as const, external: true },
+  ...achievements.map((a) => ({ label: a.source, href: a.href, icon: 'code' as const, external: true })),
+];
+---
+<footer class="site-footer">
+  <div class="container foot">
+    <div class="brand-block">
+      <p class="name"><span class="mark" aria-hidden="true">RB</span> {person.name.first} {person.name.last}</p>
+      <p class="line">Software engineer · {person.location}</p>
+    </div>
+
+    <ul class="links" role="list" aria-label="Elsewhere">
+      {links.map((l) => (
+        <li>
+          <a class="link raised" href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener me' } : {})} aria-label={l.label}>
+            <Icon name={l.icon} size={18} />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <a class="top" href="#main"><Icon name="arrow-up" size={16} /> Back to top</a>
+  </div>
+  <div class="container legal">
+    <p>© {year} {person.name.first} {person.name.last}. Built by Rajdeep.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--bg-warm); border-top: 1px solid var(--line); padding-block: var(--s-7) max(var(--s-5), env(safe-area-inset-bottom)); box-shadow: inset 0 1px 0 var(--surface); }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-5); }
+  .name { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--fs-body); }
+  .mark { font-family: var(--font-display); font-size: 26px; line-height: 1; font-weight: 400; }
+  .line { margin-top: var(--s-1); font-size: var(--fs-small); color: var(--ink-2); }
+  .links { display: flex; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+  .link {
+    width: 44px; height: 44px; border-radius: var(--r-btn); display: grid; place-items: center;
+    color: var(--ink-2);
+  }
+  @media (hover: hover) and (pointer: fine) { .link:hover { color: var(--accent); transform: translateY(-1px); } }
+  .top { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: var(--s-2); margin-inline: calc(-1 * var(--s-2)); font-size: var(--fs-small); font-weight: 500; text-decoration: none; }
+  .legal { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line); font-size: var(--fs-label); color: var(--ink-3); }
+</style>

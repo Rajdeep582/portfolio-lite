@@ -1,0 +1,32 @@
+---
+/**
+ * Decorative dot field that fades out radially. Purely visual (aria-hidden, no pointer events).
+ * `focus` sets where the field is densest (0–1 across, 0–1 down) so it can lean toward a button or edge.
+ */
+interface Props {
+  tone?: 'gold' | 'clay' | 'accent' | 'ochre' | 'sage';
+  focusX?: number;
+  focusY?: number;
+  width?: number;
+  height?: number;
+  step?: number;
+  class?: string;
+}
+const { tone = 'gold', focusX = 0.62, focusY = 0.5, width: W = 420, height: H = 220, step = 18, class: className } = Astro.props;
+const dots: { x: number; y: number; o: number }[] = [];
+for (let x = step / 2; x < W; x += step) {
+  for (let y = step / 2; y < H; y += step) {
+    const dx = (x - W * focusX) / (W * 0.5), dy = (y - H * focusY) / (H * 0.62);
+    const o = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
+    if (o > 0.06) dots.push({ x, y, o: +(o * 0.9).toFixed(2) });
+  }
+}
+---
+<svg class:list={['dots', `tint-${tone}`, className]} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  {dots.map((d) => <circle cx={d.x} cy={d.y} r="1.6" style={`opacity:${d.o}`} />)}
+</svg>
+
+<style>
+  .dots { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--tint-ink); pointer-events: none; }
+  circle { fill: currentColor; }
+</style>
